@@ -1,0 +1,505 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Line Message",
+    "version": "1.0.0",
+    "description": "Send LINE messages from your LINE Official Account (Messaging API) to users, groups or all friends. A replacement for LINE Notify, which ended on March 31, 2025.",
+    "contact": {
+      "name": "Felaray Ho",
+      "url": "https://github.com/felaray",
+      "email": "Felaray@gmail.com"
+    }
+  },
+  "host": "api.line.me",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "ChannelAccessToken": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "Authorization"
+    }
+  },
+  "security": [
+    {
+      "ChannelAccessToken": []
+    }
+  ],
+  "paths": {
+    "/v2/bot/message/push": {
+      "post": {
+        "summary": "Send Message To User",
+        "description": "Send a message to one user, group or room by its ID. The user must have added your LINE Official Account as a friend.",
+        "operationId": "SendMessage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "to",
+                "messageType"
+              ],
+              "properties": {
+                "to": {
+                  "type": "string",
+                  "description": "User ID (U...), group ID (C...) or room ID (R...). Not the LINE ID. Find your own user ID in LINE Developers Console > Basic settings > Your user ID.",
+                  "title": "To (user ID)"
+                },
+                "messageType": {
+                  "type": "string",
+                  "description": "Fill only the fields for the chosen type.",
+                  "default": "text",
+                  "enum": [
+                    "text",
+                    "sticker",
+                    "image",
+                    "location"
+                  ],
+                  "title": "Message type"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "For type text. Example: Hello world",
+                  "title": "Text"
+                },
+                "packageId": {
+                  "type": "string",
+                  "description": "For type sticker. Example: 446",
+                  "title": "Sticker package ID"
+                },
+                "stickerId": {
+                  "type": "string",
+                  "description": "For type sticker. Example: 1988",
+                  "title": "Sticker ID"
+                },
+                "originalContentUrl": {
+                  "type": "string",
+                  "description": "For type image. Public HTTPS URL, JPEG or PNG.",
+                  "title": "Image URL"
+                },
+                "previewImageUrl": {
+                  "type": "string",
+                  "description": "For type image. Public HTTPS URL, JPEG or PNG.",
+                  "title": "Preview image URL"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "For type location. Example: My location",
+                  "title": "Location title"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "For type location. Example: Taipei 101",
+                  "title": "Location address"
+                },
+                "latitude": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "For type location. Example: 25.033964",
+                  "title": "Latitude"
+                },
+                "longitude": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "For type location. Example: 121.564472",
+                  "title": "Longitude"
+                },
+                "notificationDisabled": {
+                  "type": "boolean",
+                  "description": "If true, the user does not receive a push notification.",
+                  "default": false,
+                  "title": "Silent message"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request successful",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "sentMessages": {
+                  "type": "array",
+                  "description": "The messages that were sent.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "ID of the sent message.",
+                        "title": "Message ID"
+                      },
+                      "quoteToken": {
+                        "type": "string",
+                        "description": "Token used to quote this message. Only returned for message types that can be quoted.",
+                        "title": "Quote token"
+                      }
+                    }
+                  },
+                  "title": "Sent messages"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problem with the request, for example an invalid user ID."
+          },
+          "401": {
+            "description": "Valid channel access token is not specified."
+          },
+          "429": {
+            "description": "Monthly message limit reached or too many requests."
+          }
+        }
+      }
+    },
+    "/v2/bot/message/broadcast": {
+      "post": {
+        "summary": "Broadcast Message To All Friends",
+        "description": "Send a message to every user who has added your LINE Official Account as a friend. No user ID needed. Each recipient counts toward your monthly message quota.",
+        "operationId": "BroadcastMessage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "messageType"
+              ],
+              "properties": {
+                "messageType": {
+                  "type": "string",
+                  "description": "Fill only the fields for the chosen type.",
+                  "default": "text",
+                  "enum": [
+                    "text",
+                    "sticker",
+                    "image",
+                    "location"
+                  ],
+                  "title": "Message type"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "For type text. Example: Hello world",
+                  "title": "Text"
+                },
+                "packageId": {
+                  "type": "string",
+                  "description": "For type sticker. Example: 446",
+                  "title": "Sticker package ID"
+                },
+                "stickerId": {
+                  "type": "string",
+                  "description": "For type sticker. Example: 1988",
+                  "title": "Sticker ID"
+                },
+                "originalContentUrl": {
+                  "type": "string",
+                  "description": "For type image. Public HTTPS URL, JPEG or PNG.",
+                  "title": "Image URL"
+                },
+                "previewImageUrl": {
+                  "type": "string",
+                  "description": "For type image. Public HTTPS URL, JPEG or PNG.",
+                  "title": "Preview image URL"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "For type location. Example: My location",
+                  "title": "Location title"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "For type location. Example: Taipei 101",
+                  "title": "Location address"
+                },
+                "latitude": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "For type location. Example: 25.033964",
+                  "title": "Latitude"
+                },
+                "longitude": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "For type location. Example: 121.564472",
+                  "title": "Longitude"
+                },
+                "notificationDisabled": {
+                  "type": "boolean",
+                  "description": "If true, users do not receive a push notification.",
+                  "default": false,
+                  "title": "Silent message"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request successful. LINE returns an empty JSON object.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "400": {
+            "description": "Problem with the request."
+          },
+          "401": {
+            "description": "Valid channel access token is not specified."
+          },
+          "429": {
+            "description": "Monthly message limit reached or too many requests."
+          }
+        }
+      }
+    },
+    "/v2/bot/message/multicast": {
+      "post": {
+        "summary": "Send Message To Multiple Users",
+        "description": "Send the same message to up to 500 user IDs at once. Group and room IDs are not supported.",
+        "operationId": "MulticastMessage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "to",
+                "messageType"
+              ],
+              "properties": {
+                "to": {
+                  "type": "array",
+                  "description": "Up to 500 user IDs (U...).",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "To (user IDs)"
+                },
+                "messageType": {
+                  "type": "string",
+                  "description": "Fill only the fields for the chosen type.",
+                  "default": "text",
+                  "enum": [
+                    "text",
+                    "sticker",
+                    "image",
+                    "location"
+                  ],
+                  "title": "Message type"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "For type text. Example: Hello world",
+                  "title": "Text"
+                },
+                "packageId": {
+                  "type": "string",
+                  "description": "For type sticker. Example: 446",
+                  "title": "Sticker package ID"
+                },
+                "stickerId": {
+                  "type": "string",
+                  "description": "For type sticker. Example: 1988",
+                  "title": "Sticker ID"
+                },
+                "originalContentUrl": {
+                  "type": "string",
+                  "description": "For type image. Public HTTPS URL, JPEG or PNG.",
+                  "title": "Image URL"
+                },
+                "previewImageUrl": {
+                  "type": "string",
+                  "description": "For type image. Public HTTPS URL, JPEG or PNG.",
+                  "title": "Preview image URL"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "For type location. Example: My location",
+                  "title": "Location title"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "For type location. Example: Taipei 101",
+                  "title": "Location address"
+                },
+                "latitude": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "For type location. Example: 25.033964",
+                  "title": "Latitude"
+                },
+                "longitude": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "For type location. Example: 121.564472",
+                  "title": "Longitude"
+                },
+                "notificationDisabled": {
+                  "type": "boolean",
+                  "description": "If true, users do not receive a push notification.",
+                  "default": false,
+                  "title": "Silent message"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request successful. LINE returns an empty JSON object.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "400": {
+            "description": "Problem with the request, for example an invalid user ID."
+          },
+          "401": {
+            "description": "Valid channel access token is not specified."
+          },
+          "429": {
+            "description": "Monthly message limit reached or too many requests."
+          }
+        }
+      }
+    },
+    "/v2/bot/message/quota": {
+      "get": {
+        "summary": "Get Monthly Message Quota",
+        "description": "Get the number of messages your LINE Official Account can send this month.",
+        "operationId": "GetMessageQuota",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request successful",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "none: no limit. limited: there is a monthly limit.",
+                  "title": "Quota type"
+                },
+                "value": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "The monthly message limit. Only returned when type is limited.",
+                  "title": "Monthly limit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Valid channel access token is not specified."
+          }
+        }
+      }
+    },
+    "/v2/bot/message/quota/consumption": {
+      "get": {
+        "summary": "Get Messages Sent This Month",
+        "description": "Get the number of messages sent this month that count toward the quota. Compare with Get Monthly Message Quota before sending to avoid 429 errors.",
+        "operationId": "GetMessageQuotaConsumption",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request successful",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "totalUsage": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Number of messages sent this month.",
+                  "title": "Messages sent this month"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Valid channel access token is not specified."
+          }
+        }
+      }
+    },
+    "/v2/bot/profile/{userId}": {
+      "get": {
+        "summary": "Get User Profile",
+        "description": "Get the display name, picture and status message of a user who has added your LINE Official Account as a friend.",
+        "operationId": "GetUserProfile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "User ID (U...)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request successful",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "displayName": {
+                  "type": "string",
+                  "description": "The user's display name.",
+                  "title": "Display name"
+                },
+                "userId": {
+                  "type": "string",
+                  "description": "The user ID.",
+                  "title": "User ID"
+                },
+                "language": {
+                  "type": "string",
+                  "description": "The user's language, if available.",
+                  "title": "Language"
+                },
+                "pictureUrl": {
+                  "type": "string",
+                  "description": "The profile image URL, if set.",
+                  "title": "Picture URL"
+                },
+                "statusMessage": {
+                  "type": "string",
+                  "description": "The user's status message, if set.",
+                  "title": "Status message"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Valid channel access token is not specified."
+          },
+          "404": {
+            "description": "The user has not added the account as a friend, or the user ID is invalid."
+          }
+        }
+      }
+    }
+  }
+}
