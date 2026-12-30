@@ -2,7 +2,7 @@
 
 把 LINE Messaging API 做成 UiPath Integration Service 連接器的原始檔。內容改寫自 Power Platform 的 [Line Message (Independent Publisher)](https://learn.microsoft.com/en-us/connectors/linemessageip/) 連接器。
 
-> **狀態（2026-12-30）：已在 UiPath Connector Builder 部分實測，尚未發佈。**
+> **狀態（2026-12-30）：已在 UiPath Connector Builder 部分實測，1.1.0 已發佈到自己的 tenant（Private），未送 Marketplace。**
 >
 > | 作業 | 結果 |
 > |---|---|
