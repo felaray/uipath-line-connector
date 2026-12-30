@@ -25,7 +25,9 @@
 
 1. Integration Service → 建立連接器 → 從 API 定義建立，上傳 `line-messaging.swagger.json`。匯入後 Base URL 是 `https://api.line.me/v2/bot`。
 2. **驗證**：匯入後的類型是「API key」，改成 **Personal Access Token (PAT)**。
-   - token 欄位的預設值顯示 `Bearer mytoken`。是否會自動加上 `Bearer ` 前綴**尚未確認**。
+   - **使用者必須輸入 `Bearer <token>`，UiPath 不會自動加前綴。**
+   - 試過用 Global Scripts 自動補，行不通：在「傳送請求」測試時 `request_vendor_headers`、`request_headers` 都是 undefined，`configuration` 是空的。
+   - 建議在欄位的顯示名稱、說明、提示寫明格式。修改驗證欄位會中斷現有連線，需重新建立。
 3. **腳本**：在 `push`、`broadcast`、`multicast` 三個 POST 資源的「腳本」分頁，把 `scripts/send-message.pre-request.js` 貼到「請求前指令碼」。不要貼在 Global Scripts。
 4. **請求欄位**：匯入不會產生欄位。在三個 POST 資源的「請求欄位」分頁 → ⋮ →「從有效負載產生」，貼上 `samples/push.request.json` 的內容。廣播要先拿掉 `to`，群發的 `to` 改成逗號分隔的字串。
 5. 回應欄位：傳送請求時可自動產生，也可用 `samples/` 的回應內容產生。
@@ -53,7 +55,7 @@
 
 ## 上架前要確認
 
-- 使用者的 token 要不要自己加 `Bearer `。如果要，需要用腳本自動補上，否則會重現 Power Platform 版的 401 問題。
+- token 欄位要寫明需輸入 `Bearer ` 前綴（尚未套用到 tenant 上的連接器），否則使用者會遇到 401。
 - 測完群發、廣播和其他訊息類型。
 - LINE 名稱與圖示的使用是否符合 LINE 的品牌規範和 Marketplace 的要求。
 - 測試用的 Channel access token 不要寫進任何檔案。
