@@ -3,6 +3,9 @@
 // Turns the flat activity fields into the body LINE expects:
 //   { to, messages: [ { type, ... } ], notificationDisabled }
 
+// Set to true on the multicast resource: LINE requires `to` to be an array there.
+var MULTICAST = false;
+
 var input = typeof request_body_map === 'string'
   ? JSON.parse(request_body_map)
   : (request_body_map || {});
@@ -30,8 +33,8 @@ if (!fields) {
   var body = { messages: [message] };
 
   if (input.to) {
-    var isMulticast = typeof input.to === 'string' && input.to.indexOf(',') !== -1;
-    body.to = isMulticast
+    var split = typeof input.to === 'string' && (MULTICAST || input.to.indexOf(',') !== -1);
+    body.to = split
       ? input.to.split(',').map(function (id) { return id.trim(); }).filter(Boolean)
       : input.to;
   }

@@ -28,7 +28,7 @@
    - **使用者必須輸入 `Bearer <token>`，UiPath 不會自動加前綴。**
    - 試過用 Global Scripts 自動補，行不通：在「傳送請求」測試時 `request_vendor_headers`、`request_headers` 都是 undefined，`configuration` 是空的。
    - 建議在欄位的顯示名稱、說明、提示寫明格式。修改驗證欄位會中斷現有連線，需重新建立。
-3. **腳本**：在 `push`、`broadcast`、`multicast` 三個 POST 資源的「腳本」分頁，把 `scripts/send-message.pre-request.js` 貼到「請求前指令碼」。不要貼在 Global Scripts。
+3. **腳本**：在 `push`、`broadcast`、`multicast` 三個 POST 資源的「腳本」分頁，把 `scripts/send-message.pre-request.js` 貼到「請求前指令碼」。不要貼在 Global Scripts。`multicast` 資源要把開頭的 `MULTICAST` 改成 `true`。
 4. **請求欄位**：匯入不會產生欄位。在三個 POST 資源的「請求欄位」分頁 → ⋮ →「從有效負載產生」，貼上 `samples/push.request.json` 的內容。廣播要先拿掉 `to`，群發的 `to` 改成逗號分隔的字串。
 5. 回應欄位：傳送請求時可自動產生，也可用 `samples/` 的回應內容產生。
 6. 右上角「添加連接」建立連線，逐一測試後再發佈到自己的 tenant。
