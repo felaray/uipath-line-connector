@@ -2,7 +2,14 @@
 
 把 LINE Messaging API 做成 UiPath Integration Service 連接器的原始檔。內容改寫自 Power Platform 的 [Line Message (Independent Publisher)](https://learn.microsoft.com/en-us/connectors/linemessageip/) 連接器。
 
-> **狀態：尚未在 UiPath tenant 實測。** 腳本只通過本機的 Node 測試。下列步驟依照 UiPath 文件撰寫，畫面和欄位名稱請以實際產品為準。
+> **狀態（2026-12-30）：已在 UiPath Connector Builder 部分實測，尚未發佈。**
+>
+> | 作業 | 結果 |
+> |---|---|
+> | 查詢本月額度、查詢本月用量、取得使用者資料 | 200 |
+> | push（文字訊息） | 200 |
+> | 群發、廣播 | 未測（欄位和腳本已設定） |
+> | 貼圖、圖片、位置訊息 | 未在 UiPath 測試，只通過本機腳本測試 |
 
 ## 檔案
 
@@ -16,14 +23,14 @@
 
 ## 建立步驟
 
-1. Integration Service → Connector Builder → 從 API 定義建立，上傳 `line-messaging.swagger.json`。確認 Base URL 是 `https://api.line.me`。
-2. **驗證**：選 **Personal Access Token**。欄位顯示名稱改成 `Channel Access Token`。文件寫此類型預設會加上 `Bearer` 前綴，使用者只要貼 token。
-   - 文件對 header 名稱的說法不一致（`Authorization` 或 `X-Access-Token`），請確認是 `Authorization`。
-3. **腳本**：在 `push`、`broadcast`、`multicast` 三個 POST 資源的 Scripts 分頁，貼上 `scripts/send-message.pre-request.js`。不要貼在 Global Scripts。
-4. 檢查三個 POST 資源的 Request Fields 是否有匯入下表的欄位，缺的手動新增。
-5. 回應欄位：用 `samples/` 的內容「Generate from payload」。廣播與群發回傳空物件 `{}`。
-6. 建立連線並逐一測試 6 個作業，再 Publish 到自己的 tenant。
-7. 確認可用後，按 **Publish to Marketplace** 送審，支援類型選 Community Support。
+1. Integration Service → 建立連接器 → 從 API 定義建立，上傳 `line-messaging.swagger.json`。匯入後 Base URL 是 `https://api.line.me/v2/bot`。
+2. **驗證**：匯入後的類型是「API key」，改成 **Personal Access Token (PAT)**。
+   - token 欄位的預設值顯示 `Bearer mytoken`。是否會自動加上 `Bearer ` 前綴**尚未確認**。
+3. **腳本**：在 `push`、`broadcast`、`multicast` 三個 POST 資源的「腳本」分頁，把 `scripts/send-message.pre-request.js` 貼到「請求前指令碼」。不要貼在 Global Scripts。
+4. **請求欄位**：匯入不會產生欄位。在三個 POST 資源的「請求欄位」分頁 → ⋮ →「從有效負載產生」，貼上 `samples/push.request.json` 的內容。廣播要先拿掉 `to`，群發的 `to` 改成逗號分隔的字串。
+5. 回應欄位：傳送請求時可自動產生，也可用 `samples/` 的回應內容產生。
+6. 右上角「添加連接」建立連線，逐一測試後再發佈到自己的 tenant。
+7. 確認可用後，按 **Publish to Marketplace** 送審，支援類型選 Community Support（此步驟尚未操作過）。
 
 ## 訊息欄位
 
@@ -46,7 +53,8 @@
 
 ## 上架前要確認
 
-- 腳本讀到的欄位名稱是否和上表一致。UiPath 文件沒有說明活動欄位如何對應到 `request_body_map`，可以先用 `console.log(request_body_map)` 檢查。
+- 使用者的 token 要不要自己加 `Bearer `。如果要，需要用腳本自動補上，否則會重現 Power Platform 版的 401 問題。
+- 測完群發、廣播和其他訊息類型。
 - LINE 名稱與圖示的使用是否符合 LINE 的品牌規範和 Marketplace 的要求。
 - 測試用的 Channel access token 不要寫進任何檔案。
 
